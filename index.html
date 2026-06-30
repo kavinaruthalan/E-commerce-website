@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LUMINA — Premium Shop</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <h3 id="modal-title">Confirm</h3>
+    <p id="modal-body" style="font-size:14px;color:var(--c4);line-height:1.7"></p>
+    <div class="modal-btns">
+      <button class="btn-small btn-small-prim" id="modal-ok">Confirm</button>
+      <button class="btn-small" onclick="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav id="main-nav">
+  <div class="nav-logo" onclick="showView('home')">LUMIN<span>A</span></div>
+  <div class="search-bar">
+    <span class="search-icon">🔍</span>
+    <input type="text" placeholder="Search products..." id="global-search" oninput="handleSearch(this.value)">
+  </div>
+  <div class="nav-links">
+    <button class="nav-btn" onclick="showView('shop')" id="nav-shop">🛍 Shop</button>
+    <button class="nav-btn" onclick="showView('wishlist')" id="nav-wish">♡ Wish</button>
+    <button class="nav-btn" onclick="showView('cart')" id="nav-cart">🛒 <span class="cart-badge" id="cart-count">0</span></button>
+    <button class="nav-btn" onclick="showView('profile')" id="nav-profile">👤</button>
+    <button class="nav-btn" onclick="showView('admin')" id="nav-admin" style="color:var(--acc)">⚙ Admin</button>
+  </div>
+</nav>
+
+<!-- ═══════════════ HOME ═══════════════ -->
+<div class="view active" id="view-home">
+  <div class="hero">
+    <h1>Discover <em>Premium</em><br>Collections</h1>
+    <p>Curated selections of the finest products, crafted for those who appreciate quality and design.</p>
+    <div class="hero-btns">
+      <button class="btn-prim" onclick="showView('shop')">Shop Now</button>
+      <button class="btn-sec" onclick="showView('shop');filterCat('sale')">View Sale</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2 class="section-title serif">Browse by Category</h2>
+    <p class="section-sub">CURATED COLLECTIONS</p>
+    <div class="cat-grid" id="cat-grid"></div>
+  </div>
+
+  <div class="section" style="background:var(--c8)">
+    <h2 class="section-title serif">Featured Products</h2>
+    <p class="section-sub">EDITOR'S PICKS</p>
+    <div class="prod-grid" id="featured-grid"></div>
+  </div>
+
+  <div class="section">
+    <h2 class="section-title serif">New Arrivals</h2>
+    <p class="section-sub">JUST IN</p>
+    <div class="prod-grid" id="new-grid"></div>
+  </div>
+
+  <!-- Stats Banner -->
+  <div style="background:var(--c1);padding:48px 24px">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:24px;max-width:900px;margin:0 auto;text-align:center">
+      <div><div style="font-size:36px;font-weight:300;color:var(--acc);font-family:'Cormorant Garamond',serif">12K+</div><div style="font-size:12px;color:var(--c6);letter-spacing:1px;text-transform:uppercase">Happy Customers</div></div>
+      <div><div style="font-size:36px;font-weight:300;color:var(--acc);font-family:'Cormorant Garamond',serif">500+</div><div style="font-size:12px;color:var(--c6);letter-spacing:1px;text-transform:uppercase">Products</div></div>
+      <div><div style="font-size:36px;font-weight:300;color:var(--acc);font-family:'Cormorant Garamond',serif">50+</div><div style="font-size:12px;color:var(--c6);letter-spacing:1px;text-transform:uppercase">Brands</div></div>
+      <div><div style="font-size:36px;font-weight:300;color:var(--acc);font-family:'Cormorant Garamond',serif">4.9★</div><div style="font-size:12px;color:var(--c6);letter-spacing:1px;text-transform:uppercase">Rating</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ SHOP ═══════════════ -->
+<div class="view" id="view-shop">
+  <div class="page-header"><h2 class="serif">All Products</h2></div>
+  <div class="section">
+    <div class="filters" id="shop-filters">
+      <button class="filter-btn active" onclick="filterCat('all',this)">All</button>
+      <button class="filter-btn" onclick="filterCat('electronics',this)">Electronics</button>
+      <button class="filter-btn" onclick="filterCat('fashion',this)">Fashion</button>
+      <button class="filter-btn" onclick="filterCat('home',this)">Home</button>
+      <button class="filter-btn" onclick="filterCat('beauty',this)">Beauty</button>
+      <button class="filter-btn" onclick="filterCat('sports',this)">Sports</button>
+      <button class="filter-btn" onclick="filterCat('books',this)">Books</button>
+      <button class="filter-btn" onclick="filterCat('sale',this)">🔥 Sale</button>
+      <div class="price-range">
+        <span>₹</span>
+        <input type="number" id="price-min" placeholder="Min" oninput="applyFilters()">
+        <span>–</span>
+        <input type="number" id="price-max" placeholder="Max" oninput="applyFilters()">
+      </div>
+      <select class="sort-select" id="sort-select" onchange="applyFilters()">
+        <option value="default">Sort: Featured</option>
+        <option value="price-asc">Price: Low to High</option>
+        <option value="price-desc">Price: High to Low</option>
+        <option value="rating">Top Rated</option>
+        <option value="newest">Newest</option>
+      </select>
+    </div>
+    <div style="font-size:13px;color:var(--c5);margin-bottom:16px" id="result-count"></div>
+    <div class="prod-grid" id="shop-grid"></div>
+  </div>
+</div>
+
+<!-- ═══════════════ PRODUCT DETAIL ═══════════════ -->
+<div class="view" id="view-detail">
+  <div class="breadcrumb" id="detail-breadcrumb"></div>
+  <div class="detail-grid" id="detail-content"></div>
+  <div class="reviews-section" id="reviews-section"></div>
+  <div class="section">
+    <h2 class="section-title serif">You May Also Like</h2>
+    <p class="section-sub">RECOMMENDATIONS</p>
+    <div class="prod-grid" id="related-grid"></div>
+  </div>
+</div>
+
+<!-- ═══════════════ CART ═══════════════ -->
+<div class="view" id="view-cart">
+  <div class="page-header"><h2 class="serif">Shopping Cart</h2></div>
+  <div class="cart-layout">
+    <div>
+      <div id="cart-items-list"></div>
+    </div>
+    <div>
+      <div class="order-summary">
+        <div class="summary-title">Order Summary</div>
+        <div class="summary-row"><span>Subtotal</span><span id="sum-sub">₹0</span></div>
+        <div class="summary-row"><span>Shipping</span><span id="sum-ship">₹0</span></div>
+        <div class="summary-row"><span>Discount</span><span id="sum-disc" style="color:var(--green)">-₹0</span></div>
+        <div class="summary-row"><span>Tax (18%)</span><span id="sum-tax">₹0</span></div>
+        <div class="summary-row total"><span>Total</span><span id="sum-total">₹0</span></div>
+        <div class="coupon-input">
+          <input type="text" id="coupon-input" placeholder="Coupon code">
+          <button onclick="applyCoupon()">Apply</button>
+        </div>
+        <div id="coupon-msg" style="font-size:12px;margin-bottom:8px"></div>
+        <button class="btn-prim" style="width:100%;padding:13px;font-size:14px" onclick="showView('checkout')">Proceed to Checkout →</button>
+        <button class="btn-sec" style="width:100%;padding:11px;font-size:13px;margin-top:8px;background:transparent;color:var(--c1);border:1px solid var(--c7);border-radius:var(--r2);cursor:pointer" onclick="showView('shop')">Continue Shopping</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ CHECKOUT ═══════════════ -->
+<div class="view" id="view-checkout">
+  <div class="page-header"><h2 class="serif">Checkout</h2></div>
+  <div class="step-indicator" style="padding:20px 24px">
+    <div class="step active" id="step-1"><div class="step-num">1</div><div class="step-label">Shipping</div></div>
+    <div class="step-line"></div>
+    <div class="step pending" id="step-2"><div class="step-num">2</div><div class="step-label">Payment</div></div>
+    <div class="step-line"></div>
+    <div class="step pending" id="step-3"><div class="step-num">3</div><div class="step-label">Review</div></div>
+  </div>
+  <div class="checkout-layout">
+    <div id="checkout-form-area">
+      <!-- Step 1: Shipping -->
+      <div id="checkout-step-1">
+        <div class="checkout-section">
+          <h3>Shipping Address</h3>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">First Name</label><input class="form-input" id="fn" value="Arjun" placeholder="First Name"></div>
+            <div class="form-group"><label class="form-label">Last Name</label><input class="form-input" id="ln" value="Sharma" placeholder="Last Name"></div>
+          </div>
+          <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="email" value="arjun@email.com" placeholder="Email"></div>
+          <div class="form-group"><label class="form-label">Phone</label><input class="form-input" id="phone" value="+91 98765 43210" placeholder="Phone"></div>
+          <div class="form-group"><label class="form-label">Address</label><input class="form-input" id="addr" value="123, MG Road, Cantonment" placeholder="Street Address"></div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">City</label><input class="form-input" id="city" value="Bengaluru" placeholder="City"></div>
+            <div class="form-group"><label class="form-label">PIN Code</label><input class="form-input" id="pin" value="560001" placeholder="PIN"></div>
+          </div>
+          <button class="btn-prim" style="margin-top:8px" onclick="checkoutNext(2)">Continue to Payment →</button>
+        </div>
+      </div>
+      <!-- Step 2: Payment -->
+      <div id="checkout-step-2" style="display:none">
+        <div class="checkout-section">
+          <h3>Payment Method</h3>
+          <div class="payment-methods">
+            <div class="pay-method active" onclick="selectPay(this,'card')"><span class="pay-icon">💳</span> Credit/Debit Card</div>
+            <div class="pay-method" onclick="selectPay(this,'upi')"><span class="pay-icon">📱</span> UPI</div>
+            <div class="pay-method" onclick="selectPay(this,'netbank')"><span class="pay-icon">🏦</span> Net Banking</div>
+            <div class="pay-method" onclick="selectPay(this,'cod')"><span class="pay-icon">💵</span> Cash on Delivery</div>
+          </div>
+          <div id="card-fields">
+            <div class="form-group"><label class="form-label">Card Number</label><input class="form-input" placeholder="1234 5678 9012 3456" maxlength="19" oninput="formatCard(this)"></div>
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Expiry</label><input class="form-input" placeholder="MM/YY" maxlength="5"></div>
+              <div class="form-group"><label class="form-label">CVV</label><input class="form-input" placeholder="•••" maxlength="3" type="password"></div>
+            </div>
+            <div class="form-group"><label class="form-label">Name on Card</label><input class="form-input" placeholder="Full Name" value="Arjun Sharma"></div>
+          </div>
+          <div id="upi-field" style="display:none"><div class="form-group"><label class="form-label">UPI ID</label><input class="form-input" placeholder="yourname@upi"></div></div>
+          <div style="display:flex;gap:10px;margin-top:16px">
+            <button class="btn-small" onclick="checkoutNext(1)">← Back</button>
+            <button class="btn-prim" onclick="checkoutNext(3)">Review Order →</button>
+          </div>
+        </div>
+      </div>
+      <!-- Step 3: Review -->
+      <div id="checkout-step-3" style="display:none">
+        <div class="checkout-section">
+          <h3>Order Review</h3>
+          <div id="review-items"></div>
+          <div style="display:flex;gap:10px;margin-top:16px">
+            <button class="btn-small" onclick="checkoutNext(2)">← Back</button>
+            <button class="btn-prim" onclick="placeOrder()">Place Order ✓</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="order-summary">
+        <div class="summary-title">Order Total</div>
+        <div id="checkout-items-list"></div>
+        <div class="divider"></div>
+        <div class="summary-row total"><span>Total</span><span id="checkout-total">₹0</span></div>
+        <div style="margin-top:12px;padding:10px;background:rgba(39,174,96,.06);border-radius:var(--r);display:flex;gap:8px;align-items:center">
+          <span>🔒</span><span style="font-size:11px;color:var(--c5)">Secured by 256-bit SSL encryption</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ ORDER SUCCESS ═══════════════ -->
+<div class="view" id="view-success">
+  <div class="success-page">
+    <div class="success-icon">✅</div>
+    <h2 class="serif">Order Confirmed!</h2>
+    <p style="color:var(--c5);margin-bottom:8px">Thank you for your purchase. Your order has been placed successfully.</p>
+    <div class="order-details-box" id="success-details"></div>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+      <button class="btn-prim" onclick="showView('profile');showTab('orders')">Track Order</button>
+      <button class="btn-sec" style="background:transparent;color:var(--c1);border:1px solid var(--c7);padding:13px 28px;border-radius:var(--r2);font-size:14px;cursor:pointer" onclick="showView('shop')">Continue Shopping</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ WISHLIST ═══════════════ -->
+<div class="view" id="view-wishlist">
+  <div class="page-header"><h2 class="serif">My Wishlist</h2></div>
+  <div id="wishlist-content"></div>
+</div>
+
+<!-- ═══════════════ PROFILE ═══════════════ -->
+<div class="view" id="view-profile">
+  <div class="profile-layout">
+    <div>
+      <div class="profile-sidebar">
+        <div class="profile-avatar" id="profile-avatar">AS</div>
+        <div class="profile-name" id="profile-name-disp">Arjun Sharma</div>
+        <div class="profile-email" id="profile-email-disp">arjun@email.com</div>
+        <ul class="sidebar-menu">
+          <li class="active" onclick="showTab('orders')" id="tab-orders">📦 My Orders</li>
+          <li onclick="showTab('profile-edit')" id="tab-profile-edit">👤 Edit Profile</li>
+          <li onclick="showTab('addresses')" id="tab-addresses">📍 Addresses</li>
+          <li onclick="showTab('wishlist-tab')" id="tab-wishlist-tab">♡ Wishlist</li>
+          <li onclick="showTab('settings')" id="tab-settings">⚙ Settings</li>
+          <li onclick="showView('auth')" style="color:var(--red)">🚪 Sign Out</li>
+        </ul>
+      </div>
+    </div>
+    <div id="profile-main-content"></div>
+  </div>
+</div>
+
+<!-- ═══════════════ AUTH ═══════════════ -->
+<div class="view" id="view-auth">
+  <div class="auth-page">
+    <div class="auth-box">
+      <div class="auth-logo">LUMIN<span style="color:var(--acc)">A</span></div>
+      <div class="auth-sub" id="auth-sub">Sign in to your account</div>
+      <div id="auth-form-area">
+        <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="auth-email" type="email" placeholder="you@email.com" value="arjun@email.com"></div>
+        <div class="form-group"><label class="form-label">Password</label><input class="form-input" id="auth-pass" type="password" placeholder="••••••••" value="password123"></div>
+        <div id="auth-extra" style="display:none">
+          <div class="form-group"><label class="form-label">Full Name</label><input class="form-input" id="auth-name" placeholder="Your Full Name"></div>
+          <div class="form-group"><label class="form-label">Phone</label><input class="form-input" id="auth-phone" placeholder="+91 XXXXX XXXXX"></div>
+        </div>
+        <button class="btn-prim" style="width:100%;padding:13px;margin-top:8px" id="auth-submit-btn" onclick="handleAuth()">Sign In</button>
+        <div class="auth-toggle" id="auth-toggle-text">Don't have an account? <span onclick="toggleAuth()">Create one</span></div>
+        <div style="text-align:center;font-size:12px;color:var(--acc);margin-top:8px;cursor:pointer" id="forgot-pw">Forgot password?</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ ADMIN ═══════════════ -->
+<div class="view" id="view-admin">
+  <div style="background:var(--c1);padding:20px 24px;display:flex;align-items:center;justify-content:space-between">
+    <div style="font-family:'Cormorant Garamond',serif;font-size:22px;color:#fff;font-weight:300;letter-spacing:2px">Admin <span style="color:var(--acc)">Dashboard</span></div>
+    <button class="btn-prim" style="font-size:12px;padding:8px 16px" onclick="showView('home')">← Back to Store</button>
+  </div>
+  <div style="padding:24px">
+    <div class="admin-grid" id="admin-stats"></div>
+    <div class="admin-nav" id="admin-nav">
+      <button class="admin-tab active" onclick="adminTab('products',this)">Products</button>
+      <button class="admin-tab" onclick="adminTab('orders',this)">Orders</button>
+      <button class="admin-tab" onclick="adminTab('users',this)">Users</button>
+      <button class="admin-tab" onclick="adminTab('inventory',this)">Inventory</button>
+      <button class="admin-tab" onclick="adminTab('coupons',this)">Coupons</button>
+    </div>
+    <div id="admin-content"></div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
